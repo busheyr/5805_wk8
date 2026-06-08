@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bringing It All Together</title>
+<style>
+*, *::before, *::after { box-sizing:border-box; }
+html { font-size:62.5%; min-height:100%; max-width:100vw; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+body { margin:0; min-height:100vh; min-height:100dvh; background:#fff; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:1.8rem; line-height:1.8; color:#111; overflow-x:hidden; position:relative; }
+.background-dots { position:fixed; top:0; right:0; width:60%; opacity:.15; pointer-events:none; z-index:0; }
+.rise-shell { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; position:relative; z-index:1; }
+.rise-shell__header { padding:1.8rem 3rem; background:#fff; border-bottom:1px solid #ececec; display:flex; align-items:center; justify-content:space-between; gap:2rem; }
+.rise-shell__title { font-size:2.2rem; font-weight:700; line-height:1.2; }
+.rise-shell__meta { font-size:1.5rem; color:#555; white-space:nowrap; }
+.rise-shell__body { flex:1; min-height:0; overflow-y:auto; padding:5rem 0 7rem; }
+.rise-page { width:100%; max-width:104rem; margin:0 auto; padding:0 3.2rem; }
+:root { --space-sm:2.2rem; --space-lg:5rem; --space-xl:7rem; --blue:#007CFF; --green:#0b6b3a; --line:#dde4ee; }
+.rise-block { margin-block:var(--space-xl); padding:var(--space-lg); background:#fff; border-radius:.8rem; }
+.rise-block.alt { background:#f7f9fb; box-shadow:0 .4rem 1.6rem rgba(0,0,0,.04); }
+.rise-block.tint { background:#f4f9ff; box-shadow:0 .4rem 1.6rem rgba(0,0,0,.04); }
+.rise-block h1 { font-size:4rem; line-height:1.12; margin:0 0 var(--space-sm); }
+.rise-block h2 { font-size:2.8rem; margin:0 0 var(--space-sm); line-height:1.25; }
+.rise-block h3 { font-size:2rem; margin:0 0 1rem; line-height:1.35; color:#0d3155; }
+.rise-block p { margin:0 0 var(--space-sm); }
+.rise-block ul { margin:0 0 var(--space-sm); padding-left:2.4rem; }
+.rise-block li { margin:.7rem 0; }
+.cover-screen { position:fixed; inset:0; background:#fff; z-index:5000; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:2rem; transition:opacity .35s ease, visibility .35s ease; }
+.cover-screen.hidden { opacity:0; visibility:hidden; }
+.cover-title { font-size:3.6rem; line-height:1.15; font-weight:750; margin-bottom:3rem; max-width:78rem; }
+.cover-btn { padding:1.2rem 2.4rem; font-size:1.8rem; border-radius:.6rem; border:0; background:var(--blue); color:#fff; cursor:pointer; font-weight:700; transition:background .2s ease; }
+.cover-btn:hover { background:#0066d1; }
+.hero { border-top:.8rem solid var(--blue); background:linear-gradient(180deg,#fff,#f7fbff); }
+.callout { border-left:.6rem solid var(--blue); padding:1.8rem 2.2rem; background:#f4f9ff; border-radius:.4rem; margin:var(--space-sm) 0; font-weight:650; }
+.callout2 { text-align:center; font-size:2.3rem; line-height:1.6; color:#1a1a1a; max-width:78rem; margin:3.6rem auto; padding:2rem 1rem; position:relative; }
+.callout2::before { content:""; width:6rem; height:.3rem; background:var(--green); border-radius:1rem; display:block; margin:0 auto 2rem; }
+.split { display:grid; grid-template-columns:minmax(0,1fr) minmax(28rem,.8fr); gap:3rem; align-items:start; }
+.panel { border:1px solid var(--line); border-radius:.8rem; padding:2.2rem; background:#fff; }
+.panel.green { border-left:.5rem solid var(--green); }
+.reveal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(23rem,1fr)); gap:1.6rem; margin-top:2rem; }
+.reveal-card { border:1px solid var(--line); border-radius:.8rem; background:#fff; overflow:hidden; }
+.reveal-btn { width:100%; border:0; background:#eef6ff; color:#10243a; padding:1.6rem; font-size:1.8rem; font-weight:700; text-align:left; cursor:pointer; }
+.reveal-content { display:none; padding:1.8rem; }
+.reveal-card.open .reveal-content { display:block; }
+.accordion { border:1px solid #d9e1ea; border-radius:.8rem; overflow:hidden; background:#fff; margin-top:2rem; }
+.accordion-item + .accordion-item { border-top:1px solid #d9e1ea; }
+.accordion-header { background:#f7f9fb; padding:1.6rem 1.8rem; cursor:pointer; font-size:1.8rem; font-weight:700; }
+.accordion-content { display:none; padding:1.8rem; background:#fff; }
+.accordion-item.open .accordion-content { display:block; }
+.rise-tabs { display:flex; flex-wrap:wrap; gap:1rem; margin-top:1.6rem; }
+.tab-btn { padding:.9rem 1.5rem; border-radius:.7rem; border:1px solid #cbd7e5; background:#fff; cursor:pointer; font-size:1.6rem; font-weight:650; }
+.tab-btn.active { background:#eaf4ff; border-color:#7dbaff; color:#07315b; }
+.tab-content { display:none; margin-top:1.8rem; }
+.tab-content.active { display:block; }
+.choice-block { display:grid; grid-template-columns:28rem 1fr; gap:2rem; align-items:start; }
+.choice-menu { display:grid; gap:1rem; }
+.choice-btn { border:1px solid #cbd7e5; background:#fff; text-align:left; padding:1.4rem 1.6rem; border-radius:.7rem; font-size:1.65rem; font-weight:700; cursor:pointer; }
+.choice-btn.active { border-color:var(--blue); background:#eaf4ff; }
+.choice-panel { display:none; }
+.choice-panel.active { display:block; }
+.course-map { display:grid; gap:1rem; margin-top:2rem; }
+.map-row { display:grid; grid-template-columns:11rem minmax(18rem,.7fr) 1fr; gap:1.2rem; align-items:start; border:1px solid var(--line); border-radius:.8rem; background:#fff; padding:1.4rem 1.6rem; }
+.map-row.header { background:#10243a; color:#fff; font-weight:800; }
+.map-row strong { color:#0d3155; }
+.map-row.header strong { color:#fff; }
+.prompt-card { background:#10243a; color:#fff; border-radius:.8rem; padding:2.4rem; margin-top:2.6rem; font-weight:700; }
+.prompt-card p { margin-bottom:0; }
+@media (max-width:850px) {
+  .rise-shell__header { align-items:flex-start; flex-direction:column; }
+  .split, .choice-block, .map-row { grid-template-columns:1fr; }
+  .rise-block { padding:3rem 2rem; margin-block:4rem; }
+  .rise-page { padding:0 1.8rem; }
+}
+</style>
+</head>
+<body>
+<svg class="background-dots" viewBox="0 0 800 600">
+  <defs>
+    <pattern id="dots1" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="3" fill="#007CFF"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#dots1)" />
+</svg>
+
+<div class="cover-screen" id="cover">
+  <div class="cover-title">Bringing It All Together</div>
+  <button class="cover-btn" id="coverBegin">Welcome to Week 8</button>
+</div>
+
+<div class="rise-shell">
+<header class="rise-shell__header">
+  <div class="rise-shell__title">Bringing It All Together</div>
+  <div class="rise-shell__meta">Welcome to Week 8</div>
+</header>
+<main class="rise-shell__body">
+<div class="rise-page">
+
+<section class="rise-block hero">
+  <h1>Bringing It All Together</h1>
+  <h2>Welcome to Week 8</h2>
+  <p>Welcome to the final week of DEL 5805.</p>
+  <p>Seven weeks ago, you began this course by looking at the foundational question of organizational leadership: Why do some organizations consistently outperform others, even when they have similar resources, similar talent, and similar strategies?</p>
+  <p>The answer, as you now know, is not found in any single framework or any single leadership behavior. It is found in the integration of culture, systems, people, and strategy — and in the quality of the leadership that holds all of those elements together.</p>
+  <div class="callout">This week, I want to give you something different from a traditional lecture. Rather than introducing new content, I want to walk you through the architecture of your final report — how all seven weeks of this course connect, and how to translate that connection into an executive-level document that demonstrates genuine mastery.</div>
+</section>
+
+<section class="rise-block tint">
+  <h2>Section 1: The Integrated Leadership Model</h2>
+  <p>Before you write a single word of your final report, it is worth stepping back and seeing the course as a whole system.</p>
+  <p>Think of the organization you have been studying as a building. Each week of this course gave you a different set of tools to examine a different part of that building's structure:</p>
+  <div class="course-map">
+    <div class="map-row header"><strong>Week</strong><strong>Framework</strong><strong>What It Reveals</strong></div>
+    <div class="map-row"><strong>Week 1</strong><span>Foundations of Organizational Behavior</span><span>The basic rules that govern how people behave inside the organization</span></div>
+    <div class="map-row"><strong>Week 2</strong><span>Organizational Culture &amp; Psychological Safety</span><span>The invisible architecture — the assumptions, norms, and values that determine what is possible</span></div>
+    <div class="map-row"><strong>Week 3</strong><span>Systems Thinking</span><span>The plumbing and electrical wiring — the interdependencies and feedback loops that determine how the building actually functions</span></div>
+    <div class="map-row"><strong>Week 4</strong><span>Talent Development</span><span>The people who live and work in the building — their capabilities, their development, and their relationship with leadership</span></div>
+    <div class="map-row"><strong>Week 5</strong><span>Cross-Cultural Leadership</span><span>The neighborhood — the macro-cultural context in which the building sits, and the diversity of the people inside it</span></div>
+    <div class="map-row"><strong>Week 6</strong><span>Governance &amp; Policy</span><span>The building codes and zoning laws — the external constraints that determine what the building can and cannot do</span></div>
+    <div class="map-row"><strong>Week 7</strong><span>Innovation &amp; Strategic Leadership</span><span>The renovation plan — how the building is redesigned and transformed to meet new demands</span></div>
+    <div class="map-row"><strong>Week 8</strong><span>Integration</span><span>The full architectural review — a comprehensive assessment and a strategic plan for the future</span></div>
+  </div>
+  <p class="callout2">Your Executive Organizational Leadership Report is that full architectural review. It requires you to look at every floor of the building, identify what is structurally sound and what is at risk of collapse, and recommend a clear plan for improvement.</p>
+</section>
+
+<section class="rise-block alt">
+  <h2>Section 2: The Executive Summary — Writing for Decision-Makers</h2>
+  <p>The most important skill you will demonstrate in this final report is the ability to write for an executive audience.</p>
+  <p>Executives do not read academic papers. They read executive summaries. The executive summary of your report must stand alone as a complete document. A senior leader who reads only the executive summary should be able to understand:</p>
+  <div class="reveal-grid">
+    <div class="reveal-card">
+      <button class="reveal-btn" type="button">Organization and Context</button>
+      <div class="reveal-content"><p>What organization you analyzed and its strategic context</p></div>
+    </div>
+    <div class="reveal-card">
+      <button class="reveal-btn" type="button">Critical Findings</button>
+      <div class="reveal-content"><p>What the three most critical findings are across culture, systems, and leadership</p></div>
+    </div>
+    <div class="reveal-card">
+      <button class="reveal-btn" type="button">Strategic Recommendations</button>
+      <div class="reveal-content"><p>What the top three strategic recommendations are and why they will work</p></div>
+    </div>
+  </div>
+  <p>This requires ruthless prioritization. You have spent seven weeks gathering insights about this organization. You cannot include all of them in one page. The discipline of the executive summary is the discipline of deciding what matters most.</p>
+  <p>A strong executive summary follows this structure:</p>
+  <div class="rise-tabs">
+    <button class="tab-btn active" type="button" data-group="exec-summary" data-target="summary-context">Organizational Context</button>
+    <button class="tab-btn" type="button" data-group="exec-summary" data-target="summary-findings">Key Findings</button>
+    <button class="tab-btn" type="button" data-group="exec-summary" data-target="summary-recommendations">Strategic Recommendations</button>
+  </div>
+  <div class="tab-content active" data-group="exec-summary" id="summary-context">
+    <div class="panel"><p>Paragraph 1 — Organizational Context (2-3 sentences): Who is the organization? What is its mission? What is the strategic challenge or opportunity that frames this analysis?</p></div>
+  </div>
+  <div class="tab-content" data-group="exec-summary" id="summary-findings">
+    <div class="panel"><p>Paragraph 2 — Key Findings (3-4 sentences): What are the most significant findings from your analysis? Focus on the root causes, not the symptoms. Use the language of the course: culture, systems, psychological safety, governance.</p></div>
+  </div>
+  <div class="tab-content" data-group="exec-summary" id="summary-recommendations">
+    <div class="panel green"><p>Paragraph 3 — Strategic Recommendations (3-4 sentences): What are the two or three most important things this organization's leadership must do? Be specific and actionable. "Improve communication" is not a recommendation. "Implement structured after-action reviews to surface system failures before they become crises" is a recommendation.</p></div>
+  </div>
+</section>
+
+<section class="rise-block">
+  <h2>Section 3: Building the Full Report — Section by Section</h2>
+  <p>The full report expands on the executive summary with depth and evidence. Here is how to approach each required section:</p>
+  <div class="accordion">
+    <div class="accordion-item open">
+      <div class="accordion-header">Organizational Overview</div>
+      <div class="accordion-content"><p>Organizational Overview This section provides the reader with the context needed to understand your analysis. Describe the organization's mission, size, structure, and the primary leadership challenge you are examining. This section should be brief — no more than half a page. It is the foundation, not the analysis.</p></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">Culture Analysis</div>
+      <div class="accordion-content">
+        <p>Culture Analysis Draw on Schein (Chapters 2, 3, 8, and 10) to analyze the organization's culture. Move beyond surface-level descriptions of values statements or mission statements. What are the underlying assumptions? What behaviors does the culture reward and punish? How does the culture support or undermine the organization's strategic goals?</p>
+        <p>Connect Edmondson's concept of psychological safety here. Is the culture one where people can speak up, admit mistakes, and challenge the status quo? Or is it a culture of silence and self-protection?</p>
+      </div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">Systems Analysis</div>
+      <div class="accordion-content">
+        <p>Systems Analysis Draw on your Week 3 framework (Schein Ch. 2, 10, 13; Edmondson Ch. 4, 5; Heifetz &amp; Laurie) to map the organization as a system. Where are the interdependencies? Where are the feedback loops? Where are the bottlenecks and breakdowns?</p>
+        <p>Identify at least two leverage points — places where a targeted leadership intervention would produce disproportionate improvement across the system.</p>
+      </div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">Talent Development Strategy</div>
+      <div class="accordion-content"><p>Talent Development Strategy Draw on Goleman and Edmondson (Ch. 6, 7) and Schein (Ch. 8) to evaluate the organization's approach to talent. Is the leadership style aligned with the developmental needs of the workforce? Are there gaps in recruitment, retention, or succession planning? What is the relationship between the leadership culture and employee engagement?</p></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">Cross-Cultural Considerations</div>
+      <div class="accordion-content"><p>Cross-Cultural Considerations Draw on Schein (Ch. 6, 7) to identify any macro-cultural dynamics at play. This may include generational differences, occupational subcultures (e.g., clinical vs. administrative), regional differences, or international dimensions. How does the leadership currently navigate these dynamics? Where is there friction, and where is there untapped potential?</p></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">Governance and Policy Impact</div>
+      <div class="accordion-content"><p>Governance and Policy Impact Draw on Schein (Ch. 11, 12) and Edmondson (Ch. 3) to evaluate how governance structures and external policy constraints shape leadership decision-making. Is the organization in a growth, maturity, or decline phase? How is the leadership managing the tension between regulatory compliance and organizational adaptability?</p></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">Strategic Leadership Recommendations</div>
+      <div class="accordion-content">
+        <p>Strategic Leadership Recommendations This is the most important section of the full report. Drawing on all of the above, present two to four specific, evidence-based strategic recommendations. Each recommendation should:</p>
+        <ul>
+          <li>Identify the specific problem it addresses</li>
+          <li>Explain the leadership intervention required</li>
+          <li>Connect to at least one course framework or reading</li>
+          <li>Describe the expected organizational outcome</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="rise-block tint">
+  <h2>Section 4: The Standard of Doctoral-Level Work</h2>
+  <p>This is a doctoral-level course, and your final report will be evaluated accordingly. Doctoral-level work is distinguished not by length or complexity, but by the quality of the analysis.</p>
+  <p>There are three qualities that separate a doctoral-level report from an undergraduate one:</p>
+  <div class="choice-block">
+    <div class="choice-menu">
+      <button class="choice-btn active" type="button" data-choice-group="doctoral" data-choice-target="doctoral-root">Root Cause vs. Symptom</button>
+      <button class="choice-btn" type="button" data-choice-group="doctoral" data-choice-target="doctoral-integration">Integration vs. Isolation</button>
+      <button class="choice-btn" type="button" data-choice-group="doctoral" data-choice-target="doctoral-recommendation">Recommendation vs. Observation</button>
+    </div>
+    <div>
+      <div class="choice-panel active panel" id="doctoral-root" data-choice-group="doctoral">
+        <p>Root Cause vs. Symptom Undergraduate analysis describes symptoms: "The organization has poor communication." Doctoral analysis identifies root causes: "The organization's culture of high power distance (Schein) creates a systemic barrier to upward communication, resulting in leadership decisions that are consistently made without critical frontline information."</p>
+      </div>
+      <div class="choice-panel panel" id="doctoral-integration" data-choice-group="doctoral">
+        <p>Integration vs. Isolation Undergraduate analysis applies one framework at a time. Doctoral analysis integrates multiple frameworks: "The organization's talent retention problem (Goleman) is not primarily a compensation issue; it is a symptom of a culture that lacks psychological safety (Edmondson), which itself is a product of a governance structure that punishes failure (Schein)."</p>
+      </div>
+      <div class="choice-panel panel green" id="doctoral-recommendation" data-choice-group="doctoral">
+        <p>Recommendation vs. Observation Undergraduate work concludes with observations: "The organization should improve its culture." Doctoral work concludes with actionable recommendations grounded in evidence: "The executive team should implement a structured 'after-action review' protocol (Edmondson, Ch. 3) following all major project completions. This will reduce learning anxiety (Schein, Ch. 16), normalize the surfacing of failure, and create the feedback loop necessary for continuous organizational learning."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="rise-block alt">
+  <h2>Closing Thoughts — A Final Word</h2>
+  <p>You began this course as a practitioner of leadership. You are finishing it as a scholar-practitioner.</p>
+  <p>The difference is not just in the frameworks you have learned. It is in the habit of mind you have developed: the ability to look at a complex organization and see not just what is happening, but why it is happening — and what a leader can do about it.</p>
+  <p>The organizations you will lead — or are already leading — are filled with people who are doing their best within systems that were not designed with them in mind. Your job as an executive leader is to see those systems clearly, to diagnose them honestly, and to have the courage to change them.</p>
+  <p class="callout2">That is what this course has been about. That is what your final report will demonstrate.</p>
+  <div class="prompt-card">
+    <p>I look forward to reading your work.</p>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+
+<script>
+document.getElementById('coverBegin').addEventListener('click', () => {
+  document.getElementById('cover').classList.add('hidden');
+});
+
+document.querySelectorAll('.accordion-header').forEach(header => {
+  header.addEventListener('click', () => {
+    header.parentElement.classList.toggle('open');
+  });
+});
+
+document.querySelectorAll('.reveal-btn').forEach(button => {
+  button.addEventListener('click', () => {
+    button.parentElement.classList.toggle('open');
+  });
+});
+
+function changeTab(event) {
+  const btn = event.currentTarget;
+  const group = btn.dataset.group;
+  const targetId = btn.dataset.target;
+  const block = btn.closest('.rise-block') || document;
+  block.querySelectorAll('.tab-btn[data-group="' + group + '"]').forEach(item => item.classList.remove('active'));
+  block.querySelectorAll('.tab-content[data-group="' + group + '"]').forEach(item => item.classList.remove('active'));
+  btn.classList.add('active');
+  const target = block.querySelector('#' + targetId);
+  if (target) target.classList.add('active');
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', changeTab);
+});
+
+document.querySelectorAll('.choice-btn').forEach(button => {
+  button.addEventListener('click', () => {
+    const group = button.dataset.choiceGroup;
+    const targetId = button.dataset.choiceTarget;
+    const block = button.closest('.choice-block');
+    block.querySelectorAll('.choice-btn[data-choice-group="' + group + '"]').forEach(item => item.classList.remove('active'));
+    block.querySelectorAll('.choice-panel[data-choice-group="' + group + '"]').forEach(item => item.classList.remove('active'));
+    button.classList.add('active');
+    const target = block.querySelector('#' + targetId);
+    if (target) target.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
